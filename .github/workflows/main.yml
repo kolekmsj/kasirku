@@ -12,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: "pages"
   cancel-in-progress: false
 
 jobs:
@@ -24,16 +24,19 @@ jobs:
 
       - name: Prepare static site files
         run: |
-          mkdir -p site
-          cp index.html style.css app.js site/
+          mkdir -p _site
+          cp -r * _site/ 2>/dev/null || true
+          rm -rf _site/_site _site/.git _site/.github
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: '_site'
 
   deploy:
     environment:
