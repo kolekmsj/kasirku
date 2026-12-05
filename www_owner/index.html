@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#145b43">
+  <title>KasirKu Minimart Pemilik — Kelola Stok, Produk & Kasir</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">KM</div>
+      <div>
+        <h1 id="ownerShopTitle">KasirKu Minimart Pemilik</h1>
+        <small id="ownerSyncInfo">Sinkron otomatis dengan APK Customer</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="refreshSyncBtn" class="outline" type="button">🔄 Tarik Pesanan</button>
+      <button id="pushMenuSyncBtn" class="primary" type="button">⬆️ Kirim Menu ke Customer</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="stat-grid">
+      <div class="card stat">
+        <small>Pesanan Hari Ini</small>
+        <strong id="statOrders">0</strong>
+      </div>
+      <div class="card stat">
+        <small>Omzet Hari Ini</small>
+        <strong id="statSales">Rp 0</strong>
+      </div>
+    </div>
+
+    <nav class="tabs" id="ownerTabs">
+      <button class="tab active" type="button" data-tab="ordersTab">Transaksi & Order (<span id="orderBadge">0</span>)</button>
+      <button class="tab" type="button" data-tab="menuTab">Kelola Produk & Stok</button>
+      <button class="tab" type="button" data-tab="hppTab">Kalkulator Harga Jual</button>
+      <button class="tab" type="button" data-tab="syncTab">Pengaturan Toko & WA</button>
+    </nav>
+
+    <section id="ordersTab" class="panel active">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>Laporan Pesanan Pelanggan</h2>
+            <p class="muted">Perbarui status pesanan agar pelanggan memantau proses konfirmasi, masak, antar, atau selesai.</p>
+          </div>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+    </section>
+
+    <section id="menuTab" class="panel">
+      <div class="card">
+        <h2>Tambah / Edit Produk Minimart</h2>
+        <input type="hidden" id="editMenuId">
+        <div class="form-grid">
+          <label>
+            Nama Produk *
+            <input id="menuName" type="text" placeholder="Contoh: Beras Premium 5 kg">
+          </label>
+          <label>
+            Harga Jual (Rp) *
+            <input id="menuPrice" type="number" min="0" placeholder="72000">
+          </label>
+          <label>
+            Kategori
+            <select id="menuCategory">
+              <option value="Sembako">Sembako</option>
+              <option value="Minuman">Minuman</option>
+              <option value="Makanan Ringan">Makanan Ringan</option>
+              <option value="Kebutuhan Rumah">Kebutuhan Rumah</option>
+            </select>
+          </label>
+          <label>
+            Badge
+            <input id="menuBadge" type="text" placeholder="Best Seller" value="Sembako">
+          </label>
+          <label>
+            Emoji / Ikon
+            <input id="menuIcon" type="text" placeholder="🍛" value="🛒">
+          </label>
+          <label class="wide">
+            Deskripsi Menu
+            <input id="menuDesc" type="text" placeholder="Deskripsi singkat cita rasa & porsi">
+          </label>
+        </div>
+        <div class="btn-row">
+          <button id="saveMenuBtn" class="primary" type="button">Simpan & Sinkronkan Menu</button>
+          <button id="cancelEditBtn" class="outline hidden" type="button">Batal Edit</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Produk Minimart</h2>
+        <div id="ownerMenuList"></div>
+      </div>
+    </section>
+
+    <section id="hppTab" class="panel">
+      <div class="card">
+        <h2>Kalkulator Harga Jual</h2>
+        <p class="muted">Hitung modal bahan, biaya tambahan, HPP per porsi, dan saran harga jual.</p>
+        <div id="ingredientsList"></div>
+        <button id="addIngredientBtn" class="outline" type="button">+ Tambah Bahan</button>
+        <div class="form-grid" style="margin-top:12px;">
+          <label>Jumlah Porsi<input id="portion" type="number" min="1" value="10"></label>
+          <label>Biaya Tambahan (Rp)<input id="extraCost" type="number" min="0" value="0"></label>
+          <label>Target Margin (%)<input id="margin" type="number" min="0" value="40"></label>
+        </div>
+        <div class="btn-row">
+          <button id="calculateHppBtn" class="primary" type="button">Hitung HPP</button>
+        </div>
+        <div id="hppResult" class="result hidden"></div>
+      </div>
+    </section>
+
+    <section id="syncTab" class="panel">
+      <div class="card">
+        <h2>Pengaturan WA Owner, Nama Toko & Alamat</h2>
+        <p class="muted">Atur nomor WA pemilik, nama toko, alamat toko, dan Kode Sinkronisasi agar sinkron dengan APK Customer.</p>
+        <div class="form-grid" style="margin-top:10px;">
+          <label>
+            Nomor WhatsApp Owner (awali 62) *
+            <input id="ownerWaInput" type="tel" inputmode="tel" placeholder="6281234567890">
+          </label>
+          <label>
+            Nama Toko / Usaha *
+            <input id="ownerShopNameInput" type="text" placeholder="KasirKu Minimart">
+          </label>
+          <label class="wide">
+            Alamat Toko
+            <input id="ownerShopAddressInput" type="text" placeholder="Jl. Contoh No. 123, Surabaya">
+          </label>
+          <label class="wide">
+            Kode Sinkronisasi Toko (Samakan dengan APK Customer)
+            <input id="ownerSyncCodeInput" type="text" placeholder="kasirku-minimart-utama">
+          </label>
+        </div>
+        <div class="btn-row">
+          <button id="saveOwnerSyncBtn" class="primary" type="button">Simpan & Sinkronkan Sekarang</button>
+          <button id="clearOrdersBtn" class="danger" type="button">Bersihkan Riwayat Pesanan</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
