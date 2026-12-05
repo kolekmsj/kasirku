@@ -1,4 +1,4 @@
-name: Build Hitung Dapur Owner APK
+name: Build KasirKu Owner APK
 
 on:
   workflow_dispatch:
@@ -51,13 +51,13 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Rename Owner APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk hitung-dapur-owner.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk kasirku-owner.apk
 
       - name: Upload Owner APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Hitung-Dapur-Owner-APK
-          path: hitung-dapur-owner.apk
+          name: KasirKu-Owner-APK
+          path: kasirku-owner.apk
 
       - name: Publish Owner APK to GitHub Releases
         env:
@@ -65,9 +65,9 @@ jobs:
         run: |
           TAG_NAME="apk-owner-latest"
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" hitung-dapur-owner.apk --clobber
+            gh release upload "$TAG_NAME" kasirku-owner.apk --clobber
           else
-            gh release create "$TAG_NAME" hitung-dapur-owner.apk \
-              --title "Hitung Dapur Owner APK (Latest)" \
-              --notes "Unduh hitung-dapur-owner.apk untuk aplikasi pemilik (sinkron menu & pesanan dengan customer)."
+            gh release create "$TAG_NAME" kasirku-owner.apk \
+              --title "KasirKu Owner APK (Latest)" \
+              --notes "Unduh kasirku-owner.apk untuk aplikasi pemilik (sinkron menu & pesanan dengan customer)."
           fi
