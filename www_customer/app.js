@@ -8,9 +8,7 @@ function toCompactCode(prefix, obj) {
   const jsonStr = JSON.stringify(obj);
   const bytes = new TextEncoder().encode(jsonStr);
   let bin = '';
-  for (let i = 0; i < bytes.length; i++) {
-    bin += String.fromCharCode(bytes[i]);
-  }
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
   return `${prefix}:${btoa(bin)}`;
 }
 
@@ -25,102 +23,49 @@ function fromCompactCode(rawText, expectedPrefix) {
   }
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) {
-    bytes[i] = bin.charCodeAt(i);
-  }
-  const jsonStr = new TextDecoder().decode(bytes);
-  return { prefix, data: JSON.parse(jsonStr) };
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return { prefix, data: JSON.parse(new TextDecoder().decode(bytes)) };
 }
 
 const DEFAULT_MENUS = [
-  {
-    id: 'm-1',
-    name: 'Beras Premium 5 kg',
-    category: 'Sembako',
-    badge: 'Sembako',
-    badgeGreen: false,
-    icon: '🌾',
-    desc: 'Beras pulen wangi kemasan 5 kg kualitas pilihan.',
-    price: 72000,
-    available: true
-  },
-  {
-    id: 'm-2',
-    name: 'Minyak Goreng 2 Liter',
-    category: 'Sembako',
-    badge: 'Sembako',
-    badgeGreen: true,
-    icon: '🫗',
-    desc: 'Minyak goreng kelapa sawit kemasan pouch 2 liter.',
-    price: 35500,
-    available: true
-  },
-  {
-    id: 'm-3',
-    name: 'Gula Pasir Putih 1 kg',
-    category: 'Sembako',
-    badge: 'Harian',
-    badgeGreen: true,
-    icon: '🧂',
-    desc: 'Gula kristal putih higienis kemasan 1 kg.',
-    price: 17500,
-    available: true
-  },
-  {
-    id: 'm-4',
-    name: 'Air Mineral 600 ml',
-    category: 'Minuman',
-    badge: 'Segar',
-    badgeGreen: false,
-    icon: '💧',
-    desc: 'Air mineral kemasan botol praktis 600 ml.',
-    price: 3500,
-    available: true
-  },
-  {
-    id: 'm-5',
-    name: 'Mi Instan Goreng Original',
-    category: 'Makanan Ringan',
-    badge: 'Laris',
-    badgeGreen: true,
-    icon: '🍜',
-    desc: 'Mi goreng instan favorit keluarga.',
-    price: 3200,
-    available: true
-  }
+  { id: 'm-1', name: 'Aqua Botol 600ml', category: 'Minuman', icon: '💧', price: 4000, available: true },
+  { id: 'm-2', name: 'Teh Botol Sosro', category: 'Minuman', icon: '🧋', price: 5000, available: true },
+  { id: 'm-3', name: 'Kopi Susu Kaleng', category: 'Minuman', icon: '☕', price: 8500, available: true },
+  { id: 'm-4', name: 'Beras Ramos 5kg', category: 'Sembako', icon: '🌾', price: 72000, available: true },
+  { id: 'm-5', name: 'Minyak Goreng 2L', category: 'Sembako', icon: '🫗', price: 36000, available: true },
+  { id: 'm-6', name: 'Gula Pasir 1kg', category: 'Sembako', icon: '🧂', price: 17500, available: true },
+  { id: 'm-7', name: 'Telur Ayam 1kg', category: 'Sembako', icon: '🥚', price: 28000, available: true },
+  { id: 'm-8', name: 'Indomie Goreng', category: 'Sembako', icon: '🍜', price: 3500, available: true },
+  { id: 'm-9', name: 'Chitato Sapi Panggang', category: 'Snack', icon: '🥔', price: 11500, available: true },
+  { id: 'm-10', name: 'Sabun Cuci Piring', category: 'Kebutuhan Rumah', icon: '🧽', price: 14000, available: true },
+  { id: 'm-11', name: 'Tisu Wajah 250s', category: 'Kebutuhan Rumah', icon: '🧻', price: 16000, available: true },
+  { id: 'm-12', name: 'Sabun Mandi Cair', category: 'Perawatan', icon: '🧴', price: 22000, available: true }
 ];
 
 function loadJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
+  } catch { return fallback; }
 }
 
 function saveJson(key, val) {
-  try {
-    localStorage.setItem(key, JSON.stringify(val));
-  } catch {}
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
 }
 
-let settings = loadJson('hdc_settings', {
+let settings = loadJson('hdc_settings_v2', {
   ownerWa: '6281234567890',
   shopName: 'KasirKu Minimart',
-  shopAddress: 'Jl. Raya Minimart No. 12',
-  syncCode: 'kasirku-minimart-utama'
+  shopAddress: 'Jl. Raya Minimart No. 12'
 });
 
-let menus = loadJson('hdc_menus', DEFAULT_MENUS);
+let menus = loadJson('hdc_menus_v2', DEFAULT_MENUS);
 if (!Array.isArray(menus) || !menus.length) {
   menus = DEFAULT_MENUS;
-  saveJson('hdc_menus', menus);
+  saveJson('hdc_menus_v2', menus);
 }
 
-let orders = loadJson('hdc_orders', []);
-if (!Array.isArray(orders)) orders = [];
-
+let orders = loadJson('hdc_orders_v2', []);
 let cart = [];
 let activeCategory = 'Semua';
 let deliveryMode = 'Antar ke Alamat';
@@ -130,152 +75,46 @@ function notify(msg) {
   el.textContent = msg;
   el.style.display = 'block';
   clearTimeout(notify._t);
-  notify._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
-}
-
-function copyTextSafe(text, msg) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(() => notify(msg)).catch(() => {
-      prompt('Salin kode di bawah ini:', text);
-    });
-  } else {
-    prompt('Salin kode di bawah ini:', text);
-  }
+  notify._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
 }
 
 function renderShopHeader() {
-  const name = settings.shopName || 'KasirKu Minimart';
-  const addr = settings.shopAddress || '';
-  $('headerShopTitle').textContent = `${name}`;
-  $('headerShopAddress').textContent = addr ? `📍 ${addr}` : 'Katalog & Pemesanan';
-  $('syncStatusText').textContent = 'Mode Kode Teks Lokal: tempel kode menu (HDM1:) atau kirim laporan WA berisi kode (HDO1:).';
-}
-
-function applyImportedMenuText(raw) {
-  if (!raw || !raw.trim()) {
-    notify('Tempel kode menu terlebih dahulu');
-    return false;
-  }
-  try {
-    const { data } = fromCompactCode(raw, 'HDM1');
-    if (data && data.s && typeof data.s === 'object') {
-      settings = {
-        ownerWa: data.s.w || settings.ownerWa,
-        shopName: data.s.n || settings.shopName,
-        shopAddress: data.s.a !== undefined ? data.s.a : settings.shopAddress,
-        syncCode: settings.syncCode
-      };
-      saveJson('hdc_settings', settings);
-      renderShopHeader();
-    } else if (data && data.shop && typeof data.shop === 'object') {
-      settings = {
-        ownerWa: data.shop.ownerWa || settings.ownerWa,
-        shopName: data.shop.shopName || settings.shopName,
-        shopAddress: data.shop.shopAddress !== undefined ? data.shop.shopAddress : settings.shopAddress,
-        syncCode: data.shop.syncCode || settings.syncCode
-      };
-      saveJson('hdc_settings', settings);
-      renderShopHeader();
-    }
-
-    const rawMenus = Array.isArray(data && data.m) ? data.m : (Array.isArray(data && data.menus) ? data.menus : []);
-    if (rawMenus.length > 0) {
-      menus = rawMenus.map((item, idx) => ({
-        id: item.id || ('m-' + (idx + 1)),
-        name: item.name || item.n || 'Menu',
-        price: Number(item.price ?? item.p) || 0,
-        category: item.category || item.c || 'Best Seller',
-        badge: item.badge || item.b || item.category || item.c || 'Pilihan',
-        badgeGreen: item.badgeGreen !== undefined ? item.badgeGreen : String(item.badge || item.b || '').toLowerCase() !== 'best seller',
-        icon: item.icon || item.i || '🍽️',
-        desc: item.desc || item.d || '',
-        available: item.available !== false && item.av !== false
-      }));
-      saveJson('hdc_menus', menus);
-      renderMenus();
-    }
-    notify('Katalog menu & info toko berhasil diperbarui');
-    return true;
-  } catch (err) {
-    notify(err.message || 'Kode menu tidak valid');
-    return false;
-  }
-}
-
-function ensureMenuImportModal() {
-  let modal = $('importMenuModal');
-  if (modal) return modal;
-
-  modal = document.createElement('div');
-  modal.id = 'importMenuModal';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9999;';
-  modal.innerHTML = `
-    <div style="background:#fff;color:#111;width:100%;max-width:440px;border-radius:14px;padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.25);">
-      <div style="font-weight:700;font-size:16px;margin-bottom:6px;">Tempel Kode Menu (HDM1:)</div>
-      <div style="font-size:13px;color:#555;margin-bottom:10px;">Tempel kode dari Pemilik lalu tekan Terapkan.</div>
-      <textarea id="importMenuTextarea" rows="5" placeholder="HDM1:..." style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:13px;resize:vertical;max-height:140px;"></textarea>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
-        <button id="cancelImportMenuBtn" type="button" style="padding:10px 14px;border-radius:8px;border:1px solid #ccc;background:#f5f5f5;color:#111;cursor:pointer;">Batal</button>
-        <button id="confirmImportMenuBtn" type="button" style="padding:10px 16px;border-radius:8px;border:none;background:#156f46;color:#fff;font-weight:600;cursor:pointer;">Terapkan</button>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(modal);
-
-  $('cancelImportMenuBtn').onclick = () => {
-    modal.style.display = 'none';
-  };
-
-  $('confirmImportMenuBtn').onclick = () => {
-    const ok = applyImportedMenuText($('importMenuTextarea').value);
-    if (ok) {
-      $('importMenuTextarea').value = '';
-      modal.style.display = 'none';
-    }
-  };
-
-  return modal;
-}
-
-function importMenuFromCode() {
-  const modal = ensureMenuImportModal();
-  $('importMenuTextarea').value = '';
-  modal.style.display = 'flex';
-  setTimeout(() => $('importMenuTextarea').focus(), 50);
+  $('headerShopTitle').textContent = settings.shopName || 'KasirKu Minimart';
+  $('headerShopAddress').textContent = settings.shopAddress || 'Belanja Kebutuhan Harian Praktis';
 }
 
 function renderMenus() {
   const q = ($('searchMenu').value || '').trim().toLowerCase();
-  const activeMenus = menus.filter(m => m.available !== false);
-  const filtered = activeMenus.filter(m => {
-    const matchCat = activeCategory === 'Semua' || m.category === activeCategory || m.badge === activeCategory;
-    const matchQuery = !q || m.name.toLowerCase().includes(q) || (m.desc || '').toLowerCase().includes(q);
+  const filtered = menus.filter(m => {
+    if (m.available === false) return false;
+    const matchCat = activeCategory === 'Semua' || m.category === activeCategory;
+    const matchQuery = !q || m.name.toLowerCase().includes(q);
     return matchCat && matchQuery;
   });
 
   if (!filtered.length) {
-    $('menuGrid').innerHTML = '<div class="exclusive-card"><p class="dish-desc">Menu tidak ditemukan untuk kategori atau kata kunci ini.</p></div>';
+    $('menuGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px;">Produk tidak ditemukan.</div>';
     return;
   }
 
   $('menuGrid').innerHTML = filtered.map(m => `
-    <article class="exclusive-card">
+    <div class="item-card">
       <div>
-        <div class="card-top">
-          <div class="dish-icon">${esc(m.icon || '🍽️')}</div>
-          <span class="badge ${m.badgeGreen ? 'green' : ''}">${esc(m.badge || m.category || 'Pilihan')}</span>
+        <div class="item-thumb">
+          <div class="item-emoji">${esc(m.icon || '🛒')}</div>
+          <div class="item-thumb-label">${esc(m.name.slice(0, 14))}</div>
         </div>
-        <h3 class="dish-title">${esc(m.name)}</h3>
-        <p class="dish-desc">${esc(m.desc || '')}</p>
+        <div class="item-name">${esc(m.name)}</div>
+        <div class="item-cat">${esc(m.category || 'Umum')}</div>
       </div>
-      <div class="card-bottom">
-        <span class="price-tag">${rupiah(m.price)}</span>
-        <button class="add-btn" type="button" data-id="${esc(m.id)}">+ Pesan</button>
+      <div class="item-bottom">
+        <span class="item-price">${rupiah(m.price)}</span>
+        <button class="btn-add-mini" type="button" data-id="${esc(m.id)}">+ Beli</button>
       </div>
-    </article>
+    </div>
   `).join('');
 
-  document.querySelectorAll('.add-btn').forEach(btn => {
+  document.querySelectorAll('.btn-add-mini').forEach(btn => {
     btn.onclick = () => {
       const item = menus.find(x => x.id === btn.dataset.id);
       if (!item) return;
@@ -283,214 +122,106 @@ function renderMenus() {
       if (existing) existing.qty += 1;
       else cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
       renderCart();
-      notify(`${item.name} ditambahkan ke keranjang`);
+      notify(`+ ${item.name}`);
     };
   });
 }
 
 function renderCart() {
+  const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
+  const subtotal = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+
+  $('floatQty').textContent = `${totalQty} item dipilih`;
+  $('floatTotal').textContent = rupiah(subtotal);
+  $('subtotalText').textContent = rupiah(subtotal);
+  $('floatingCartBar').classList.toggle('hidden', totalQty === 0);
+
   const box = $('cartList');
   if (!cart.length) {
-    box.innerHTML = '<p class="muted">Keranjang masih kosong. Pilih menu di atas untuk mulai membuat pesanan.</p>';
-    $('subtotalText').textContent = rupiah(0);
-    $('totalQtyText').textContent = '0 porsi/item';
+    box.innerHTML = '<p style="text-align:center;color:var(--muted);padding:16px;">Keranjang masih kosong</p>';
     return;
   }
 
   box.innerHTML = cart.map(item => `
-    <div class="cart-item">
+    <div class="cart-line">
       <div>
         <strong>${esc(item.name)}</strong>
-        <div class="muted">${rupiah(item.price)} × ${item.qty} = <b>${rupiah(item.price * item.qty)}</b></div>
+        <div style="font-size:12px;color:var(--muted);">${rupiah(item.price)}</div>
       </div>
-      <div class="qty-group">
+      <div class="qty-controls">
         <button class="qty-btn dec" type="button" data-id="${esc(item.id)}">−</button>
-        <span><b>${item.qty}</b></span>
+        <strong>${item.qty}</strong>
         <button class="qty-btn inc" type="button" data-id="${esc(item.id)}">+</button>
       </div>
     </div>
   `).join('');
 
-  box.querySelectorAll('.dec').forEach(b => {
-    b.onclick = () => {
-      const target = cart.find(x => x.id === b.dataset.id);
-      if (!target) return;
-      if (target.qty > 1) target.qty -= 1;
-      else cart = cart.filter(x => x.id !== target.id);
-      renderCart();
-    };
+  box.querySelectorAll('.dec').forEach(b => b.onclick = () => {
+    const t = cart.find(x => x.id === b.dataset.id);
+    if (!t) return;
+    if (t.qty > 1) t.qty--;
+    else cart = cart.filter(x => x.id !== t.id);
+    renderCart();
   });
 
-  box.querySelectorAll('.inc').forEach(b => {
-    b.onclick = () => {
-      const target = cart.find(x => x.id === b.dataset.id);
-      if (target) target.qty += 1;
-      renderCart();
-    };
+  box.querySelectorAll('.inc').forEach(b => b.onclick = () => {
+    const t = cart.find(x => x.id === b.dataset.id);
+    if (t) t.qty++;
+    renderCart();
   });
-
-  const subtotal = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
-  const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
-  $('subtotalText').textContent = rupiah(subtotal);
-  $('totalQtyText').textContent = `${totalQty} porsi/item`;
-}
-
-function encodeOrderCompact(order) {
-  const compactPayload = {
-    id: order.id,
-    c: order.code,
-    n: order.customerName,
-    p: order.customerPhone,
-    m: order.deliveryMode,
-    a: order.address || '',
-    nt: order.note || '',
-    i: (order.items || []).map(x => ({ n: x.name, p: x.price, q: x.qty })),
-    t: order.total,
-    s: order.status || 'Baru Masuk',
-    d: order.createdAt
-  };
-  return toCompactCode('HDO1', compactPayload);
 }
 
 function buildOrderReport(order) {
-  const orderCode = encodeOrderCompact(order);
-  const lines = [
-    `*LAPORAN PESANAN BARU — ${order.shopName || 'KasirKu Minimart'}*`,
-    order.shopAddress ? `Alamat Toko: ${order.shopAddress}` : null,
-    `No. Pesanan: #${order.code}`,
-    `Waktu: ${new Date(order.createdAt).toLocaleString('id-ID')}`,
-    `Nama Pelanggan: ${order.customerName}`,
-    `WA Pelanggan: ${order.customerPhone}`,
+  const orderCode = toCompactCode('HDO1', {
+    id: order.id, c: order.code, n: order.customerName, p: order.customerPhone,
+    m: order.deliveryMode, a: order.address || '', nt: order.note || '',
+    i: order.items.map(x => ({ n: x.name, p: x.price, q: x.qty })),
+    t: order.total, s: 'Baru Masuk', d: order.createdAt
+  });
+  return [
+    `*PESANAN BARU — ${order.shopName}*`,
+    `No. Order: #${order.code}`,
+    `Nama: ${order.customerName} (${order.customerPhone})`,
     `Metode: ${order.deliveryMode}`,
-    order.address ? `Alamat Antar: ${order.address}` : null,
+    order.address ? `Alamat: ${order.address}` : null,
     ``,
-    `*Daftar Pesanan:*`,
     ...order.items.map(i => `• ${i.name} (${i.qty}x) = ${rupiah(i.price * i.qty)}`),
     ``,
-    `*Total Tagihan: ${rupiah(order.total)}*`,
-    `Catatan: ${order.note || '-'}`,
+    `*Total: ${rupiah(order.total)}*`,
+    order.note ? `Catatan: ${order.note}` : null,
     ``,
-    `Mohon konfirmasi pesanan agar bisa segera diproses & diantar.`,
-    ``,
-    `Kode Input Owner:`,
+    `Kode Input Kasir:`,
     orderCode
-  ].filter(Boolean);
-  return lines.join('\n');
-}
-
-function createOrderRecord() {
-  if (!cart.length) {
-    notify('Keranjang masih kosong. Pilih menu terlebih dahulu.');
-    return null;
-  }
-  const customerName = $('custName').value.trim();
-  const customerPhone = $('custPhone').value.trim();
-  const address = $('custAddress').value.trim();
-  const note = $('custNote').value.trim();
-
-  if (!customerName || !customerPhone) {
-    notify('Isi Nama Pelanggan dan Nomor WhatsApp terlebih dahulu.');
-    return null;
-  }
-
-  if (deliveryMode === 'Antar ke Alamat' && !address) {
-    notify('Isi Alamat Pengantaran atau pilih "Ambil di Tempat".');
-    return null;
-  }
-
-  const total = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
-  const nowId = Date.now().toString();
-  const record = {
-    id: nowId,
-    code: 'HD-' + nowId.slice(-5),
-    shopName: settings.shopName || 'KasirKu Minimart',
-    shopAddress: settings.shopAddress || '',
-    customerName,
-    customerPhone,
-    deliveryMode,
-    address,
-    note,
-    items: cart.map(i => ({ ...i })),
-    total,
-    status: 'Baru Masuk',
-    createdAt: new Date().toISOString()
-  };
-
-  orders.unshift(record);
-  saveJson('hdc_orders', orders);
-  cart = [];
-  renderCart();
-  updateHistoryBadge();
-  renderHistory();
-  return record;
+  ].filter(Boolean).join('
+');
 }
 
 function updateHistoryBadge() {
   $('historyCount').textContent = String(orders.length);
 }
 
-function copyOrderCode(order) {
-  const code = encodeOrderCompact(order);
-  copyTextSafe(code, `Kode pesanan #${order.code} (HDO1:) disalin!`);
-}
-
 function renderHistory() {
   const box = $('historyList');
   if (!orders.length) {
-    box.innerHTML = '<p class="muted">Belum ada pesanan yang tercatat di perangkat ini.</p>';
+    box.innerHTML = '<p style="color:var(--muted);font-size:13px;">Belum ada riwayat pesanan.</p>';
     return;
   }
-
   box.innerHTML = orders.map(o => `
-    <div class="history-item">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong>#${esc(o.code)} • ${esc(o.customerName)} (${esc(o.customerPhone)})</strong>
-        <span class="status-pill">${esc(o.status || 'Baru Masuk')}</span>
+    <div class="history-card-item">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <strong>#${esc(o.code)} • ${esc(o.deliveryMode)}</strong>
+        <strong style="color:var(--red);">${rupiah(o.total)}</strong>
       </div>
-      <div class="muted">${new Date(o.createdAt).toLocaleString('id-ID')} • <b>${esc(o.deliveryMode)}</b></div>
-      ${o.address ? `<div class="muted">Alamat: ${esc(o.address)}</div>` : ''}
-      <div style="margin:8px 0;font-size:14px;">
-        ${o.items.map(i => `${esc(i.name)} (${i.qty}x)`).join(', ')}
-      </div>
-      ${o.note ? `<div class="muted">Catatan: ${esc(o.note)}</div>` : ''}
-      <div style="margin-top:6px;"><strong>Total: ${rupiah(o.total)}</strong></div>
-      <div class="history-actions">
-        <button class="pill-btn solid resend-wa" type="button" style="border:1px solid var(--line);" data-id="${esc(o.id)}">📲 Kirim ke WA Pemilik</button>
-        <button class="pill-btn ghost-dark copy-code" type="button" data-id="${esc(o.id)}">📋 Salin Kode Pesanan</button>
-      </div>
+      <div style="color:var(--muted);font-size:12px;margin-bottom:6px;">${new Date(o.createdAt).toLocaleString('id-ID')}</div>
+      <div>${o.items.map(i => `${esc(i.name)} (${i.qty}x)`).join(', ')}</div>
     </div>
   `).join('');
-
-  box.querySelectorAll('.resend-wa').forEach(btn => {
-    btn.onclick = () => {
-      const ord = orders.find(x => x.id === btn.dataset.id);
-      if (ord) openWhatsAppReport(ord);
-    };
-  });
-
-  box.querySelectorAll('.copy-code').forEach(btn => {
-    btn.onclick = () => {
-      const ord = orders.find(x => x.id === btn.dataset.id);
-      if (ord) copyOrderCode(ord);
-    };
-  });
 }
 
-function openWhatsAppReport(order) {
-  const cleanWa = (settings.ownerWa || '').replace(/[^0-9]/g, '');
-  if (!cleanWa) {
-    notify('Nomor WA pemilik belum diatur. Klik "Atur WA & Sync".');
-    $('waModal').classList.remove('hidden');
-    return;
-  }
-  const text = encodeURIComponent(buildOrderReport(order));
-  const url = `https://wa.me/${cleanWa}?text=${text}`;
-  window.open(url, '_blank');
-}
-
-document.querySelectorAll('.cat-btn').forEach(btn => {
+// EVENTS
+document.querySelectorAll('.cat-chip').forEach(btn => {
   btn.onclick = () => {
-    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     activeCategory = btn.dataset.cat;
     renderMenus();
@@ -502,74 +233,107 @@ document.querySelectorAll('.mode-btn').forEach(btn => {
     document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     deliveryMode = btn.dataset.mode;
-    $('modeText').textContent = deliveryMode;
-    $('addressFieldWrap').classList.toggle('hidden', deliveryMode === 'Ambil di Tempat');
+    $('custAddress').classList.toggle('hidden', deliveryMode === 'Ambil di Tempat');
   };
 });
 
 $('searchMenu').addEventListener('input', renderMenus);
-$('syncNowBtn').textContent = '📥 Tempel Kode Menu';
-$('syncNowBtn').onclick = importMenuFromCode;
-
+$('openCheckoutBtn').onclick = () => $('checkoutModal').classList.remove('hidden');
+$('closeCheckoutBtn').onclick = () => $('checkoutModal').classList.add('hidden');
 $('clearCartBtn').onclick = () => {
   cart = [];
   renderCart();
-  notify('Keranjang dikosongkan');
+  $('checkoutModal').classList.add('hidden');
 };
 
 $('sendWaOrderBtn').onclick = () => {
-  const ord = createOrderRecord();
-  if (!ord) return;
-  copyOrderCode(ord);
-  openWhatsAppReport(ord);
-};
+  if (!cart.length) return notify('Keranjang kosong');
+  const customerName = $('custName').value.trim();
+  const customerPhone = $('custPhone').value.trim();
+  const address = $('custAddress').value.trim();
+  const note = $('custNote').value.trim();
 
-$('saveLocalOrderBtn').onclick = () => {
-  const ord = createOrderRecord();
-  if (!ord) return;
-  copyOrderCode(ord);
-  $('historySection').classList.remove('hidden');
-  $('historySection').scrollIntoView({ behavior: 'smooth' });
+  if (!customerName || !customerPhone) return notify('Isi Nama & Nomor WA Anda');
+  if (deliveryMode === 'Antar ke Alamat' && !address) return notify('Isi alamat pengantaran');
+
+  const total = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+  const nowId = Date.now().toString();
+  const record = {
+    id: nowId,
+    code: 'ORD-' + nowId.slice(-4),
+    shopName: settings.shopName || 'KasirKu Minimart',
+    customerName,
+    customerPhone,
+    deliveryMode,
+    address,
+    note,
+    items: cart.map(i => ({ ...i })),
+    total,
+    createdAt: new Date().toISOString()
+  };
+
+  orders.unshift(record);
+  saveJson('hdc_orders_v2', orders);
+  cart = [];
+  renderCart();
+  updateHistoryBadge();
+  $('checkoutModal').classList.add('hidden');
+
+  const cleanWa = (settings.ownerWa || '').replace(/[^0-9]/g, '');
+  const text = encodeURIComponent(buildOrderReport(record));
+  window.open(cleanWa ? `https://wa.me/${cleanWa}?text=${text}` : `https://wa.me/?text=${text}`, '_blank');
 };
 
 $('openHistoryBtn').onclick = () => {
   renderHistory();
   $('historySection').classList.toggle('hidden');
-  if (!$('historySection').classList.contains('hidden')) {
-    $('historySection').scrollIntoView({ behavior: 'smooth' });
-  }
 };
-
 $('closeHistoryBtn').onclick = () => $('historySection').classList.add('hidden');
 
 $('openWaSettingsBtn').onclick = () => {
   $('ownerWaInput').value = settings.ownerWa || '';
   $('shopNameInput').value = settings.shopName || 'KasirKu Minimart';
   $('shopAddressInput').value = settings.shopAddress || '';
-  $('syncCodeInput').value = settings.syncCode || 'kasirku-minimart-utama';
   $('waModal').classList.remove('hidden');
 };
-
 $('closeWaModalBtn').onclick = () => $('waModal').classList.add('hidden');
-
 $('saveWaSettingsBtn').onclick = () => {
-  const wa = $('ownerWaInput').value.replace(/[^0-9]/g, '');
-  const shop = $('shopNameInput').value.trim() || 'KasirKu Minimart';
-  const addr = $('shopAddressInput').value.trim();
-  const syncCode = $('syncCodeInput').value.trim() || 'kasirku-minimart-utama';
-  if (wa.length < 8) {
-    notify('Masukkan nomor WhatsApp pemilik yang valid (contoh: 6281234567890)');
-    return;
-  }
-  settings = { ownerWa: wa, shopName: shop, shopAddress: addr, syncCode };
-  saveJson('hdc_settings', settings);
+  settings = {
+    ownerWa: $('ownerWaInput').value.replace(/[^0-9]/g, '') || '6281234567890',
+    shopName: $('shopNameInput').value.trim() || 'KasirKu Minimart',
+    shopAddress: $('shopAddressInput').value.trim()
+  };
+  saveJson('hdc_settings_v2', settings);
   renderShopHeader();
   $('waModal').classList.add('hidden');
-  notify('Pengaturan WA & toko disimpan');
+  notify('Pengaturan disimpan');
+};
+
+$('syncNowBtn').onclick = () => {
+  const raw = prompt('Tempel Kode Katalog (HDM1:) dari Kasir:');
+  if (!raw) return;
+  try {
+    const { data } = fromCompactCode(raw, 'HDM1');
+    const rawMenus = Array.isArray(data && data.m) ? data.m : [];
+    if (rawMenus.length) {
+      menus = rawMenus.map((item, idx) => ({
+        id: item.id || ('m-' + idx),
+        name: item.n || item.name || 'Produk',
+        price: Number(item.p ?? item.price) || 0,
+        category: item.c || item.category || 'Sembako',
+        icon: item.i || '🛒',
+        available: item.av !== false
+      }));
+      saveJson('hdc_menus_v2', menus);
+      renderMenus();
+      notify('Katalog produk diperbarui!');
+    }
+  } catch {
+    notify('Kode katalog tidak valid');
+  }
 };
 
 renderShopHeader();
 renderMenus();
 renderCart();
 updateHistoryBadge();
-renderHistory();

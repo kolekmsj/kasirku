@@ -3,156 +3,129 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#145b43">
-  <title>KasirKu Minimart — Belanja & Pesan Antar</title>
+  <meta name="theme-color" content="#0f172a">
+  <title>KasirKu Minimart — Belanja Mudah</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="hero-header">
-    <div class="hero-inner">
-      <div class="brand-row">
-        <div class="brand-badge">KM</div>
+  <!-- HEADER SIMPEL & ELEGAN -->
+  <header class="cust-header">
+    <div class="cust-header-inner">
+      <div class="cust-brand">
+        <div class="cust-logo">KM</div>
         <div>
-          <span class="eyebrow">MINIMARKET HARIAN • BELANJA & ANTAR</span>
           <h1 id="headerShopTitle">KasirKu Minimart</h1>
-          <small id="headerShopAddress" class="header-sub"></small>
+          <p id="headerShopAddress">Belanja Kebutuhan Harian Praktis</p>
         </div>
       </div>
-      <div class="header-actions">
-        <button id="syncNowBtn" class="pill-btn ghost" type="button">🔄 Sinkron Menu</button>
-        <button id="openWaSettingsBtn" class="pill-btn ghost" type="button">Atur WA & Sync</button>
-        <button id="openHistoryBtn" class="pill-btn solid" type="button">
-          Pesanan Saya <span id="historyCount" class="count-chip">0</span>
+      <div class="cust-top-btns">
+        <button id="syncNowBtn" class="icon-pill" type="button" title="Update Katalog">📥 Katalog</button>
+        <button id="openHistoryBtn" class="icon-pill" type="button">
+          🧾 Pesanan <span id="historyCount" class="badge-dot">0</span>
         </button>
-      </div>
-    </div>
-
-    <div class="hero-banner">
-      <div>
-        <h2>Belanja kebutuhan harian, sembako & minuman lengkap, siap diantar ke rumah Anda.</h2>
-        <p id="syncStatusText">Siap menyinkronkan katalog menu, info toko & status pesanan dengan Pemilik.</p>
-      </div>
-      <div class="promo-tag">
-        <span>LAYANAN CEPAT</span>
-        <strong>Pesan • Konfirmasi • Antar</strong>
+        <button id="openWaSettingsBtn" class="icon-pill icon-only" type="button" title="Pengaturan">⚙️</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <section class="toolbar" aria-label="Filter dan Pencarian Menu">
-      <div class="categories" id="categoryTabs">
-        <button class="cat-btn active" type="button" data-cat="Semua">Semua Produk</button>
-        <button class="cat-btn" type="button" data-cat="Sembako">Sembako</button>
-        <button class="cat-btn" type="button" data-cat="Minuman">Minuman</button>
-        <button class="cat-btn" type="button" data-cat="Makanan Ringan">Makanan Ringan</button>
-        <button class="cat-btn" type="button" data-cat="Kebutuhan Rumah">Kebutuhan Rumah</button>
+  <main class="cust-main">
+    <!-- SEARCH & KATEGORI -->
+    <div class="search-section">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchMenu" type="search" placeholder="Cari kebutuhan harian, minuman, sembako...">
       </div>
-      <input id="searchMenu" class="search-input" type="search" placeholder="Cari produk minimart...">
-    </section>
-
-    <section aria-label="Katalog Menu">
-      <div id="menuGrid" class="menu-grid"></div>
-    </section>
-
-    <section class="order-section" id="orderSection" aria-label="Keranjang dan Form Pesanan">
-      <div class="order-card">
-        <div class="section-head">
-          <div>
-            <h3>Keranjang Pesanan</h3>
-            <p class="muted">Atur jumlah menu, data penerima, dan alamat pengantaran.</p>
-          </div>
-          <button id="clearCartBtn" class="link-danger" type="button">Kosongkan</button>
-        </div>
-
-        <div id="cartList" class="cart-list"></div>
-
-        <div class="delivery-toggle" role="group" aria-label="Metode Penerimaan Pesanan">
-          <button type="button" class="mode-btn active" data-mode="Antar ke Alamat">🛵 Antar ke Alamat</button>
-          <button type="button" class="mode-btn" data-mode="Ambil di Tempat">🏪 Ambil di Tempat</button>
-        </div>
-
-        <div class="form-grid">
-          <label>
-            Nama Pelanggan *
-            <input id="custName" type="text" placeholder="Contoh: Rina Wijaya">
-          </label>
-          <label>
-            Nomor WhatsApp Pelanggan *
-            <input id="custPhone" type="tel" inputmode="tel" placeholder="0812xxxxxxxx">
-          </label>
-          <label id="addressFieldWrap" class="full-col">
-            Alamat Lengkap Pengantaran & Patokan *
-            <input id="custAddress" type="text" placeholder="Jl. Melati No. 12, pagar hitam dekat minimarket...">
-          </label>
-          <label class="full-col">
-            Catatan Belanja / Pengantaran
-            <input id="custNote" type="text" placeholder="Contoh: sambal dipisah, tidak terlalu pedas, bel dulu saat tiba">
-          </label>
-        </div>
-
-        <div class="summary-box">
-          <div class="summary-row">
-            <span>Total Item</span>
-            <strong id="totalQtyText">0 porsi/item</strong>
-          </div>
-          <div class="summary-row">
-            <span>Metode</span>
-            <span id="modeText">Antar ke Alamat</span>
-          </div>
-          <div class="summary-row">
-            <span>Total Pembayaran</span>
-            <strong id="subtotalText">Rp 0</strong>
-          </div>
-        </div>
-
-        <div class="action-stack">
-          <button id="sendWaOrderBtn" class="btn-primary" type="button">📲 Kirim Laporan Pesanan ke WA Pemilik</button>
-          <button id="saveLocalOrderBtn" class="btn-secondary" type="button">📋 Catat Pesanan & Sinkronkan</button>
-        </div>
+      <div class="cat-scroll" id="categoryTabs">
+        <button class="cat-chip active" type="button" data-cat="Semua">Semua</button>
+        <button class="cat-chip" type="button" data-cat="Minuman">Minuman</button>
+        <button class="cat-chip" type="button" data-cat="Sembako">Sembako</button>
+        <button class="cat-chip" type="button" data-cat="Snack">Snack</button>
+        <button class="cat-chip" type="button" data-cat="Kebutuhan Rumah">Kebutuhan Rumah</button>
+        <button class="cat-chip" type="button" data-cat="Perawatan">Perawatan</button>
       </div>
+    </div>
+
+    <!-- KATALOG PRODUK GRID SIMPEL -->
+    <section aria-label="Katalog Produk">
+      <div id="menuGrid" class="cust-grid"></div>
     </section>
 
-    <section id="historySection" class="history-card hidden" aria-label="Riwayat Pesanan">
-      <div class="section-head">
-        <div>
-          <h3>Riwayat & Status Pesanan Saya</h3>
-          <p class="muted">Pantau status pesanan terbaru dari pemilik serta kirim ulang laporan jika diperlukan.</p>
-        </div>
-        <button id="closeHistoryBtn" class="pill-btn ghost-dark" type="button">Tutup</button>
+    <!-- RIWAYAT PESANAN (TERSEMBUNYI DEFAULT AGAR SIMPEL) -->
+    <section id="historySection" class="panel-card hidden">
+      <div class="panel-head">
+        <h3>🧾 Pesanan Saya</h3>
+        <button id="closeHistoryBtn" class="btn-text" type="button">Tutup</button>
       </div>
       <div id="historyList" class="history-list"></div>
     </section>
   </main>
 
-  <div id="waModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="waModalTitle">
-    <div class="modal-box">
-      <h3 id="waModalTitle">Pengaturan WhatsApp & Sinkronisasi</h3>
-      <p class="muted">Atur nomor WA pemilik (awali 62), nama toko, alamat toko, dan Kode Sinkronisasi Toko yang sama dengan APK Pemilik.</p>
-      <label style="margin-top:12px;">
-        Nomor WhatsApp Pemilik
-        <input id="ownerWaInput" type="tel" inputmode="tel" placeholder="6281234567890">
-      </label>
-      <label style="margin-top:10px;">
-        Nama Toko / Usaha
-        <input id="shopNameInput" type="text" placeholder="KasirKu Minimart">
-      </label>
-      <label style="margin-top:10px;">
-        Alamat Toko
-        <input id="shopAddressInput" type="text" placeholder="Jl. Contoh No. 1, Kota">
-      </label>
-      <label style="margin-top:10px;">
-        Kode Sinkronisasi Toko (Samakan dengan APK Pemilik)
-        <input id="syncCodeInput" type="text" placeholder="kasirku-minimart-utama">
-      </label>
-      <div class="modal-actions">
-        <button id="saveWaSettingsBtn" class="btn-primary" type="button">Simpan & Sinkronkan</button>
-        <button id="closeWaModalBtn" class="btn-secondary" type="button">Batal</button>
+  <!-- FLOATING CHECKOUT BAR -->
+  <div id="floatingCartBar" class="floating-bar hidden">
+    <div class="floating-info">
+      <span id="floatQty">0 item</span>
+      <strong id="floatTotal">Rp 0</strong>
+    </div>
+    <button id="openCheckoutBtn" class="btn-checkout-open" type="button">Lihat Keranjang &rarr;</button>
+  </div>
+
+  <!-- BOTTOM SHEET / MODAL CHECKOUT SIMPEL -->
+  <div id="checkoutModal" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="panel-head">
+        <h3>🛒 Keranjang Belanja</h3>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button id="clearCartBtn" class="btn-text text-red" type="button">Kosongkan</button>
+          <button id="closeCheckoutBtn" class="btn-text" type="button">✕</button>
+        </div>
       </div>
+
+      <div id="cartList" class="cart-scroll-area"></div>
+
+      <div class="delivery-switch">
+        <button type="button" class="mode-btn active" data-mode="Antar ke Alamat">🛵 Antar ke Alamat</button>
+        <button type="button" class="mode-btn" data-mode="Ambil di Tempat">🏪 Ambil di Toko</button>
+      </div>
+
+      <div class="simple-form">
+        <input id="custName" type="text" placeholder="Nama Anda *">
+        <input id="custPhone" type="tel" inputmode="tel" placeholder="Nomor WhatsApp Anda *">
+        <input id="custAddress" type="text" placeholder="Alamat lengkap pengantaran *">
+        <input id="custNote" type="text" placeholder="Catatan tambahan (opsional)">
+      </div>
+
+      <div class="checkout-total-row">
+        <span>Total Pembayaran</span>
+        <strong id="subtotalText">Rp 0</strong>
+      </div>
+
+      <button id="sendWaOrderBtn" class="btn-wa-submit" type="button">📲 Pesan Sekarang via WhatsApp</button>
     </div>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- MODAL PENGATURAN TOKO & SYNC -->
+  <div id="waModal" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="panel-head">
+        <h3>⚙️ Pengaturan Toko</h3>
+        <button id="closeWaModalBtn" class="btn-text" type="button">✕</button>
+      </div>
+      <div class="simple-form">
+        <label>WhatsApp Kasir / Toko
+          <input id="ownerWaInput" type="tel" inputmode="tel" placeholder="6281234567890">
+        </label>
+        <label>Nama Minimart
+          <input id="shopNameInput" type="text" placeholder="KasirKu Minimart">
+        </label>
+        <label>Alamat Minimart
+          <input id="shopAddressInput" type="text" placeholder="Jl. Raya Minimart No. 12">
+        </label>
+      </div>
+      <button id="saveWaSettingsBtn" class="btn-wa-submit" style="margin-top:12px;" type="button">Simpan Pengaturan</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
   <script src="app.js"></script>
 </body>
 </html>
