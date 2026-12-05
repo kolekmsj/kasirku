@@ -19,3 +19,24 @@ Aplikasi kasir POS (Point of Sale), manajemen stok, dan katalog belanja minimark
 
 ## Cara Menjalankan
 Buka file `index.html` langsung di browser HP/PC, atau unggah ke GitHub Pages / build menjadi APK Android melalui GitHub Actions.
+
+## Update katalog manual Owner → Customer (versi 1.1)
+
+Tidak memerlukan Firebase atau server.
+
+1. Buka APK Owner dan ubah produk/harga/ketersediaan serta profil toko.
+2. Tekan **Export Update Customer** pada bagian atas. Aplikasi mengunduh file `kasirku-update-YYYY-MM-DD.json`.
+3. Kirim file tersebut ke perangkat pelanggan (WhatsApp, Bluetooth, kabel, atau berbagi file).
+4. Di APK Customer, tekan **Update Katalog** → pilih file JSON dari Owner.
+5. Customer memvalidasi format, menyimpan cadangan katalog lama, lalu menerapkan produk dan profil toko terbaru.
+
+Catatan:
+- Data pesanan/riwayat pelanggan tidak dihapus saat katalog diperbarui.
+- APK Customer menyimpan satu cadangan katalog sebelumnya. Pulihkan melalui **Pengaturan → Pulihkan Katalog Sebelumnya**.
+- File dengan versi lebih lama akan meminta konfirmasi sebelum diterapkan.
+- Kode katalog `HDM1:` lama masih didukung. Alur pesanan Customer ke Owner melalui `HDO1:` tetap tersedia.
+- Ini adalah transfer manual: Owner tidak dapat mengubah data di perangkat Customer sebelum file update dikirim dan diimpor.
+
+## Build APK
+
+Repository menyediakan GitHub Actions terpisah untuk APK Kasir, Owner, dan Customer. Unggah folder proyek ini ke repository GitHub, lalu jalankan workflow yang sesuai pada tab **Actions**. Pastikan konfigurasi Android/Capacitor mengikuti workflow masing-masing.

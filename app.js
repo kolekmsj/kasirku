@@ -340,10 +340,7 @@ $('holdOrderBtn').onclick = () => {
 };
 
 $('promoBannerBtn').onclick = () => {
-  const choice = prompt('Pilih Promo:
-1. Potongan Rp 2.000 (MINIMART2K)
-2. Potongan Rp 5.000 (HEMAT5K)
-0. Hapus Promo', '1');
+  const choice = prompt('Pilih Promo:\n1. Potongan Rp 2.000 (MINIMART2K)\n2. Potongan Rp 5.000 (HEMAT5K)\n0. Hapus Promo', '1');
   if (choice === '1') {
     promoAmountVal = 2000;
     promoName = 'MINIMART2K';
@@ -517,8 +514,7 @@ function formatReceiptText(order) {
     `  ${s.footer || 'Terima kasih telah berbelanja!'}`,
     `================================`
   ].filter(Boolean);
-  return lines.join('
-');
+  return lines.join('\n');
 }
 
 function showReceiptModal(order) {
