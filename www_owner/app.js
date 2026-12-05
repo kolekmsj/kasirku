@@ -210,22 +210,6 @@ function mergeOrdersById(primaryList, secondaryList) {
   );
 }
 
-function buildCatalogUpdate() {
-  return { app: 'KasirKu', type: 'catalog-update', schemaVersion: 1, storeCode: ownerProfile.syncCode || 'kasirku-minimart-utama', version: Date.now(), exportedAt: new Date().toISOString(), profile: { ownerWa: ownerProfile.ownerWa || '', shopName: ownerProfile.shopName || 'KasirKu Minimart', shopAddress: ownerProfile.shopAddress || '' }, products: menus.map(x => ({ ...x, price: Number(x.price) || 0, available: x.available !== false })) };
-}
-
-function exportCatalogFile() {
-  const payload = buildCatalogUpdate();
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `kasirku-update-${new Date().toISOString().slice(0,10)}.json`;
-  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-  saveJson('hdo_last_export', { version: payload.version, exportedAt: payload.exportedAt });
-  notify(`File update ${payload.products.length} produk berhasil dibuat. Kirim file ini ke Customer.`);
-}
-
 function exportMenuCode() {
   saveJson('hdo_menus', menus);
   saveJson('hdo_profile', ownerProfile);
@@ -248,6 +232,42 @@ function exportMenuCode() {
   };
   const code = toCompactCode('HDM1', compactMenuPayload);
   copyTextSafe(code, 'Kode Menu (HDM1:) disalin! Kirim ke Customer untuk ditempel.');
+}
+
+
+function exportCatalogUpdateFile() {
+  const payload = {
+    format: 'KASIRKU_CATALOG_UPDATE',
+    version: 2,
+    app: 'KasirKu Minimart',
+    exportedAt: new Date().toISOString(),
+    profile: {
+      ownerWa: ownerProfile.ownerWa || '',
+      shopName: ownerProfile.shopName || 'KasirKu Minimart',
+      shopAddress: ownerProfile.shopAddress || ''
+    },
+    menus: menus.map(item => ({
+      id: item.id,
+      name: item.name,
+      price: Number(item.price) || 0,
+      category: item.category || 'Sembako',
+      badge: item.badge || item.category || 'Pilihan',
+      icon: item.icon || '🛒',
+      desc: item.desc || '',
+      available: item.available !== false
+    }))
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  a.href = url;
+  a.download = `kasirku-update-katalog-v${payload.version}-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  notify(`File update dibuat (${payload.menus.length} produk). Kirim ke Customer.`);
 }
 
 function applyImportedOrderText(raw) {
@@ -550,8 +570,7 @@ $('refreshSyncBtn').textContent = '📥 Tempel Pesanan';
 $('pushMenuSyncBtn').textContent = '📋 Salin Kode Menu';
 $('refreshSyncBtn').onclick = importOrderCode;
 $('pushMenuSyncBtn').onclick = exportMenuCode;
-const fileExportBtn = $('exportCatalogFileBtn');
-if (fileExportBtn) fileExportBtn.onclick = exportCatalogFile;
+if ($('exportCatalogFileBtn')) $('exportCatalogFileBtn').onclick = exportCatalogUpdateFile;
 
 $('saveOwnerSyncBtn').onclick = () => {
   const wa = $('ownerWaInput').value.replace(/[^0-9]/g, '');

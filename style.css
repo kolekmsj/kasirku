@@ -733,3 +733,54 @@ input, select {
     padding: 0;
   }
 }
+
+
+/* KASIRKU MINIMART 2.0 — POS workspace inspired by pos_minimarket_mini */
+:root {
+  --navy:#111827; --navy-soft:#1f2937; --red:#dc2626; --orange:#f59e0b;
+  --green:#16a34a; --blue:#2563eb; --bg:#0f172a; --card:#fff;
+  --line:#e2e8f0; --text:#0f172a; --muted:#64748b;
+}
+body { background:#0f172a; }
+.topbar { background:#111827; border-bottom:1px solid #273449; }
+.topbar-inner { max-width:none; }
+.brand-logo-box { background:#dc2626; border-radius:7px; }
+.nav-pill { border-radius:7px; background:#1f2937; border-color:#374151; }
+.nav-pill.active { background:#f59e0b; border-color:#f59e0b; color:#111827; }
+.main-wrap { max-width:none; padding:8px; }
+#kasir.panel.active {
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(118px,.72fr) minmax(290px,1.15fr);
+  grid-template-rows:minmax(420px,1fr) auto;
+  gap:8px;
+  min-height:calc(100vh - 94px);
+  align-items:stretch;
+}
+#kasir > .pos-card { min-width:0; min-height:0; margin:0; border-radius:10px; padding:10px; }
+#kasir > .pos-card:first-child { grid-column:1; grid-row:1; display:flex; flex-direction:column; }
+#kasir > .action-card { grid-column:1; grid-row:2; }
+#kasir > .numpad-card { grid-column:2; grid-row:1 / span 2; display:flex; flex-direction:column; }
+#kasir > .receipt-summary-card { grid-column:3; grid-row:1 / span 2; display:flex; flex-direction:column; }
+#kasir .product-grid { flex:1; min-height:240px; overflow:auto; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); }
+#kasir .prod-card, #kasir .product-card { border-radius:8px; }
+#kasir .numpad-grid { flex:1; align-content:stretch; }
+#kasir .order-table-wrap { flex:1; min-height:180px; overflow:auto; }
+#kasir .bill-breakdown { margin-top:auto; padding-top:10px; }
+.pos-card { border-radius:10px; box-shadow:0 2px 8px rgba(15,23,42,.08); }
+.btn-bayar, .btn-orange, .act-orange { background:#f59e0b; color:#111827; }
+.btn-bayar { background:#16a34a; color:white; }
+.btn-blue { background:#2563eb; }
+.cat-pill.active { background:#dc2626; border-color:#dc2626; }
+@media (max-width:1050px) {
+  #kasir.panel.active { grid-template-columns:minmax(0,1.2fr) minmax(105px,.55fr) minmax(260px,1fr); }
+  .nav-pill { padding:8px 10px; }
+}
+@media (max-width:760px) {
+  body { height:auto; min-height:100vh; overflow:auto; }
+  #kasir.panel.active { display:flex; flex-direction:column; min-height:0; }
+  #kasir > .pos-card { min-height:unset; }
+  #kasir > .pos-card:first-child { min-height:420px; }
+  #kasir > .numpad-card { min-height:300px; }
+  #kasir > .receipt-summary-card { min-height:340px; }
+  .main-wrap { padding:8px; }
+}

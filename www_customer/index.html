@@ -19,8 +19,7 @@
         </div>
       </div>
       <div class="cust-top-btns">
-        <button id="syncNowBtn" class="icon-pill" type="button" title="Import Update Owner">📥 Update Katalog</button>
-        <input id="catalogUpdateFile" type="file" accept=".json,application/json" hidden>
+        <button id="syncNowBtn" class="icon-pill" type="button" title="Update Katalog">📥 Katalog</button>
         <button id="openHistoryBtn" class="icon-pill" type="button">
           🧾 Pesanan <span id="historyCount" class="badge-dot">0</span>
         </button>
@@ -88,6 +87,16 @@
         <button type="button" class="mode-btn" data-mode="Ambil di Tempat">🏪 Ambil di Toko</button>
       </div>
 
+      <div class="manual-update-panel">
+        <strong>Update katalog dari Owner</strong>
+        <p>Pilih file update JSON yang dikirim oleh Owner. Produk dan profil toko akan diperbarui; keranjang serta riwayat pesanan tetap tersimpan.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="importCatalogFileBtn" class="btn-checkout-open" type="button">📥 Import File Update</button>
+          <button id="restoreCatalogBtn" class="btn-text" type="button">↩️ Pulihkan Katalog Lama</button>
+        </div>
+        <input id="catalogUpdateFile" type="file" accept=".json,application/json" hidden>
+        <small id="catalogUpdateInfo">Belum ada informasi update katalog.</small>
+      </div>
       <div class="simple-form">
         <input id="custName" type="text" placeholder="Nama Anda *">
         <input id="custPhone" type="tel" inputmode="tel" placeholder="Nomor WhatsApp Anda *">
@@ -123,8 +132,6 @@
         </label>
       </div>
       <button id="saveWaSettingsBtn" class="btn-wa-submit" style="margin-top:12px;" type="button">Simpan Pengaturan</button>
-      <button id="restoreCatalogBtn" class="btn-text" style="margin-top:10px;" type="button">↩️ Pulihkan Katalog Sebelumnya</button>
-      <p id="catalogUpdateInfo" style="font-size:12px;color:var(--muted);margin-top:8px;"></p>
     </div>
   </div>
 

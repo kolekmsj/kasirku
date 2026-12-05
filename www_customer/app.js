@@ -192,7 +192,7 @@ function buildOrderReport(order) {
     ``,
     `Kode Input Kasir:`,
     orderCode
-  ].filter(Boolean).join('\n');
+  ].filter(Boolean).join('\\n');
 }
 
 function updateHistoryBadge() {
@@ -276,6 +276,7 @@ $('sendWaOrderBtn').onclick = () => {
   cart = [];
   renderCart();
   updateHistoryBadge();
+updateCatalogInfo();
   $('checkoutModal').classList.add('hidden');
 
   const cleanWa = (settings.ownerWa || '').replace(/[^0-9]/g, '');
@@ -296,15 +297,6 @@ $('openWaSettingsBtn').onclick = () => {
   $('waModal').classList.remove('hidden');
 };
 $('closeWaModalBtn').onclick = () => $('waModal').classList.add('hidden');
-const restoreCatalogBtn = $('restoreCatalogBtn');
-if (restoreCatalogBtn) restoreCatalogBtn.onclick = () => {
-  const backup = loadJson('hdc_catalog_backup', null);
-  if (!backup || !Array.isArray(backup.menus)) { notify('Belum ada katalog cadangan.'); return; }
-  if (!confirm('Pulihkan katalog dan profil dari update sebelumnya? Riwayat pesanan tidak berubah.')) return;
-  menus = backup.menus; settings = backup.settings || settings;
-  saveJson('hdc_menus_v2', menus); saveJson('hdc_settings_v2', settings); saveJson('hdc_catalog_meta', backup.meta || {});
-  renderShopHeader(); renderMenus(); notify('Katalog sebelumnya berhasil dipulihkan.');
-};
 $('saveWaSettingsBtn').onclick = () => {
   settings = {
     ownerWa: $('ownerWaInput').value.replace(/[^0-9]/g, '') || '6281234567890',
@@ -317,65 +309,120 @@ $('saveWaSettingsBtn').onclick = () => {
   notify('Pengaturan disimpan');
 };
 
-function applyCatalogUpdate(payload) {
-  if (!payload || payload.app !== 'KasirKu' || payload.type !== 'catalog-update' || payload.schemaVersion !== 1) throw new Error('Format file update tidak dikenali.');
-  if (!Array.isArray(payload.products) || !payload.products.length) throw new Error('File tidak berisi daftar produk.');
-  const cleanProducts = payload.products.map((item, idx) => ({
-    id: String(item.id || ('m-' + idx)), name: String(item.name || 'Produk'),
-    price: Math.max(0, Number(item.price) || 0), category: String(item.category || 'Sembako'),
-    icon: String(item.icon || '🛒'), available: item.available !== false,
-    badge: String(item.badge || item.category || ''), desc: String(item.desc || '')
-  }));
-  const oldVersion = Number(loadJson('hdc_catalog_meta', {}).version || 0);
-  const newVersion = Number(payload.version || 0);
-  if (newVersion && oldVersion && newVersion < oldVersion && !confirm('File ini lebih lama daripada katalog yang sudah terpasang. Tetap lanjutkan?')) return false;
-  // Backup katalog dan profil sebelum mengganti; pesanan dan keranjang tidak disentuh.
-  saveJson('hdc_catalog_backup', { menus, settings, meta: loadJson('hdc_catalog_meta', {}) });
-  menus = cleanProducts;
-  if (payload.profile && typeof payload.profile === 'object') {
-    settings = { ...settings, ownerWa: String(payload.profile.ownerWa || settings.ownerWa || ''), shopName: String(payload.profile.shopName || settings.shopName || 'KasirKu Minimart'), shopAddress: String(payload.profile.shopAddress || '') };
-    saveJson('hdc_settings_v2', settings);
-  }
-  saveJson('hdc_menus_v2', menus);
-  saveJson('hdc_catalog_meta', { version: newVersion, exportedAt: payload.exportedAt || '', storeCode: payload.storeCode || '', importedAt: new Date().toISOString(), productCount: menus.length });
-  renderShopHeader(); renderMenus();
-  notify(`Update berhasil: ${menus.length} produk diterapkan. Riwayat pesanan tetap aman.`);
-  return true;
-}
-
-function importCatalogFile(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try { applyCatalogUpdate(JSON.parse(String(reader.result || '{}'))); }
-    catch (err) { notify(err.message || 'File update tidak valid. Katalog tidak diubah.'); }
-  };
-  reader.onerror = () => notify('File tidak dapat dibaca.');
-  reader.readAsText(file);
-}
-
-const catalogFileInput = document.getElementById('catalogUpdateFile');
-if (catalogFileInput) catalogFileInput.addEventListener('change', () => { importCatalogFile(catalogFileInput.files[0]); catalogFileInput.value = ''; });
 $('syncNowBtn').onclick = () => {
-  const chooseFile = confirm('Tekan OK untuk memilih file update JSON dari Owner. Tekan Batal untuk memasukkan kode katalog HDM1 lama.');
-  if (chooseFile) { if (catalogFileInput) catalogFileInput.click(); return; }
-  const raw = prompt('Tempel Kode Katalog (HDM1:) dari Owner:');
+  const raw = prompt('Tempel Kode Katalog (HDM1:) dari Kasir:');
   if (!raw) return;
   try {
     const { data } = fromCompactCode(raw, 'HDM1');
     const rawMenus = Array.isArray(data && data.m) ? data.m : [];
-    if (!rawMenus.length) throw new Error('Daftar produk kosong.');
-    menus = rawMenus.map((item, idx) => ({ id: item.id || ('m-' + idx), name: item.n || item.name || 'Produk', price: Number(item.p ?? item.price) || 0, category: item.c || item.category || 'Sembako', icon: item.i || '🛒', available: item.av !== false, badge: item.b || '', desc: item.d || '' }));
-    if (data.s) { settings = { ...settings, ownerWa: data.s.w || settings.ownerWa, shopName: data.s.n || settings.shopName, shopAddress: data.s.a || settings.shopAddress }; saveJson('hdc_settings_v2', settings); }
-    saveJson('hdc_menus_v2', menus); saveJson('hdc_catalog_meta', { version: Date.now(), importedAt: new Date().toISOString(), productCount: menus.length });
-    renderShopHeader(); renderMenus(); notify('Katalog diperbarui melalui kode HDM1.');
-  } catch (err) { notify(err.message || 'Kode katalog tidak valid'); }
+    if (rawMenus.length) {
+      menus = rawMenus.map((item, idx) => ({
+        id: item.id || ('m-' + idx),
+        name: item.n || item.name || 'Produk',
+        price: Number(item.p ?? item.price) || 0,
+        category: item.c || item.category || 'Sembako',
+        icon: item.i || '🛒',
+        available: item.av !== false
+      }));
+      saveJson('hdc_menus_v2', menus);
+      renderMenus();
+      notify('Katalog produk diperbarui!');
+    }
+  } catch {
+    notify('Kode katalog tidak valid');
+  }
 };
 
+
+function updateCatalogInfo() {
+  const info = loadJson('hdc_catalog_update_info', null);
+  const el = $('catalogUpdateInfo');
+  if (!el) return;
+  el.textContent = info
+    ? `Versi katalog ${info.version || 2} • Diperbarui ${new Date(info.importedAt).toLocaleString('id-ID')}`
+    : 'Belum ada informasi update katalog.';
+}
+
+
+if ($('restoreCatalogBtn')) {
+  $('restoreCatalogBtn').onclick = () => {
+    const backup = loadJson('hdc_catalog_previous_backup', null);
+    if (!backup || !Array.isArray(backup.menus) || !backup.menus.length) {
+      notify('Belum ada backup katalog untuk dipulihkan.');
+      return;
+    }
+    if (!confirm('Pulihkan katalog sebelum update terakhir? Riwayat pesanan tidak berubah.')) return;
+    menus = backup.menus;
+    settings = backup.settings || settings;
+    saveJson('hdc_menus_v2', menus);
+    saveJson('hdc_settings_v2', settings);
+    renderShopHeader();
+    renderMenus();
+    notify('Katalog sebelumnya berhasil dipulihkan.');
+  };
+}
+
+if ($('importCatalogFileBtn') && $('catalogUpdateFile')) {
+  $('importCatalogFileBtn').onclick = () => $('catalogUpdateFile').click();
+  $('catalogUpdateFile').addEventListener('change', async event => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      const payload = JSON.parse(await file.text());
+      if (!payload || payload.format !== 'KASIRKU_CATALOG_UPDATE' || !Array.isArray(payload.menus)) {
+        throw new Error('Format file update tidak dikenali.');
+      }
+      if (!payload.menus.length) throw new Error('File update tidak berisi produk.');
+      const normalized = payload.menus.map((item, index) => {
+        if (!item || typeof item !== 'object' || !String(item.name || '').trim()) {
+          throw new Error(`Data produk nomor ${index + 1} tidak valid.`);
+        }
+        return {
+          id: String(item.id || `import-${index + 1}`),
+          name: String(item.name).trim(),
+          price: Math.max(0, Number(item.price) || 0),
+          category: String(item.category || 'Sembako'),
+          icon: String(item.icon || '🛒'),
+          available: item.available !== false,
+          badge: String(item.badge || item.category || 'Pilihan'),
+          desc: String(item.desc || '')
+        };
+      });
+      const previous = {
+        menus,
+        settings,
+        savedAt: new Date().toISOString()
+      };
+      saveJson('hdc_catalog_previous_backup', previous);
+      menus = normalized;
+      if (payload.profile && typeof payload.profile === 'object') {
+        settings = {
+          ownerWa: String(payload.profile.ownerWa || settings.ownerWa || ''),
+          shopName: String(payload.profile.shopName || settings.shopName || 'KasirKu Minimart'),
+          shopAddress: String(payload.profile.shopAddress || settings.shopAddress || '')
+        };
+        saveJson('hdc_settings_v2', settings);
+      }
+      saveJson('hdc_menus_v2', menus);
+      saveJson('hdc_catalog_update_info', {
+        version: payload.version || 2,
+        exportedAt: payload.exportedAt || null,
+        importedAt: new Date().toISOString(),
+        productCount: menus.length
+      });
+      renderShopHeader();
+      renderMenus();
+      updateCatalogInfo();
+      notify(`Katalog berhasil diperbarui: ${menus.length} produk. Pesanan tetap aman.`);
+    } catch (error) {
+      notify(error.message || 'Gagal membaca file update katalog.');
+    } finally {
+      event.target.value = '';
+    }
+  });
+}
+
 renderShopHeader();
-const catalogMeta = loadJson('hdc_catalog_meta', {});
-const catalogInfo = $('catalogUpdateInfo');
-if (catalogInfo && catalogMeta.importedAt) catalogInfo.textContent = `Update terakhir: ${new Date(catalogMeta.importedAt).toLocaleString('id-ID')} • ${catalogMeta.productCount || menus.length} produk`;
 renderMenus();
 renderCart();
 updateHistoryBadge();

@@ -498,3 +498,22 @@ body {
 }
 
 .hidden { display: none !important; }
+
+
+/* KasirKu Minimart 2.0 — POS-inspired storefront */
+:root { --navy:#111827; --navy-soft:#1f2937; --red:#dc2626; --orange:#f59e0b; --green:#16a34a; }
+.cust-header { background:#111827; border-bottom:1px solid #293548; }
+.cust-logo { background:#dc2626; border-radius:8px; }
+.icon-pill { background:#1f2937; border-color:#374151; border-radius:8px; }
+.cat-chip.active { background:#dc2626; border-color:#dc2626; }
+.item-card { border-radius:10px; box-shadow:0 2px 8px rgba(15,23,42,.06); }
+.item-thumb { border-radius:8px; }
+.manual-update-panel { padding:14px; margin:0 0 14px; border:1px solid #fcd34d; border-radius:10px; background:#fffbeb; }
+.manual-update-panel p { margin:6px 0 10px; color:#475569; font-size:13px; line-height:1.5; }
+.manual-update-panel small { display:block; margin-top:8px; color:#64748b; }
+#catalogUpdateInfo { overflow-wrap:anywhere; }
+@media(max-width:480px) {
+  .cust-header { padding:10px; }
+  .cust-brand h1 { font-size:14px; }
+  .icon-pill { padding:7px 9px; font-size:11px; }
+}

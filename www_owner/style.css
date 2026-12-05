@@ -180,3 +180,24 @@ button {
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .wide { grid-column: auto; }
 }
+
+
+/* KasirKu Minimart 2.0 — consistent POS visual language */
+:root { --navy:#111827; --navy-btn:#1f2937; --red:#dc2626; --orange:#f59e0b; --bg:#f1f5f9; }
+body { background:#eef2f7; }
+.topbar { background:#111827; border-bottom:1px solid #293548; }
+.logo { background:#dc2626; border-radius:8px; }
+.tab { border-radius:8px; background:#1f2937; border-color:#374151; }
+.tab.active { background:#f59e0b; color:#111827; border-color:#f59e0b; }
+.card { border-radius:10px; box-shadow:0 2px 8px rgba(15,23,42,.06); }
+.primary { background:#16a34a; }
+.outline { border-color:#cbd5e1; }
+.sync-manual-note { margin-top:16px; padding:14px; border:1px solid #fcd34d; background:#fffbeb; border-radius:10px; }
+.sync-manual-note p { margin:6px 0; font-size:13px; line-height:1.55; color:#475569; }
+.sync-manual-note small { color:#64748b; }
+@media(max-width:600px) {
+  .topbar { align-items:flex-start; }
+  .top-actions { width:100%; }
+  .top-actions button { flex:1; }
+  .container { padding:10px; }
+}

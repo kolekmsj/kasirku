@@ -1,8 +1,8 @@
 {
   "name": "kasirku-minimart",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Aplikasi KasirKu Minimart POS, Stok & Katalog Belanja",
+  "description": "KasirKu Minimart 2.0 — POS 3 kolom, APK Owner & Customer, update katalog manual",
   "scripts": {
     "android:sync": "cap sync android"
   },

@@ -19,7 +19,7 @@
     <div class="top-actions">
       <button id="refreshSyncBtn" class="outline" type="button">🔄 Tarik Pesanan</button>
       <button id="pushMenuSyncBtn" class="primary" type="button">📋 Salin Kode Menu</button>
-      <button id="exportCatalogFileBtn" class="primary" type="button">📦 Export Update Customer</button>
+      <button id="exportCatalogFileBtn" class="outline" type="button">⬇️ Export Update (.json)</button>
     </div>
   </header>
 
@@ -122,7 +122,7 @@
     <section id="syncTab" class="panel">
       <div class="card">
         <h2>Pengaturan WA Owner, Nama Toko & Alamat</h2>
-        <p class="muted">Atur profil toko. Untuk mengirim katalog terbaru secara manual, tekan Export Update Customer di bagian atas, lalu kirim file JSON ke perangkat Customer. Fitur kode HDM1 tetap tersedia untuk kompatibilitas.</p>
+        <p class="muted">Atur nomor WA pemilik, nama toko, alamat toko, dan Kode Sinkronisasi agar sinkron dengan APK Customer.</p>
         <div class="form-grid" style="margin-top:10px;">
           <label>
             Nomor WhatsApp Owner (awali 62) *
@@ -140,6 +140,11 @@
             Kode Sinkronisasi Toko (Samakan dengan APK Customer)
             <input id="ownerSyncCodeInput" type="text" placeholder="kasirku-minimart-utama">
           </label>
+        </div>
+        <div class="sync-manual-note">
+          <strong>Update manual Owner → Customer</strong>
+          <p>Setelah mengubah produk atau profil toko, tekan Export Update (.json) di bagian atas aplikasi. Kirim file ke perangkat Customer melalui WhatsApp, Bluetooth, kabel, atau berbagi file.</p>
+          <small>Customer mengimpor file dari Pengaturan Toko. Riwayat pesanan dan keranjang Customer tidak ikut dihapus.</small>
         </div>
         <div class="btn-row">
           <button id="saveOwnerSyncBtn" class="primary" type="button">Simpan & Sinkronkan Sekarang</button>
