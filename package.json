@@ -1,8 +1,8 @@
 {
-  "name": "kasirku-minimart",
+  "name": "kasirku-cafe-pos",
   "version": "2.0.0",
   "private": true,
-  "description": "KasirKu Minimart 2.0 — POS 3 kolom, APK Owner & Customer, update katalog manual",
+  "description": "POS Kafe, Pengaturan Logo & Nama Kafe, QR Meja Web Lokal & Kasir Admin",
   "scripts": {
     "android:sync": "cap sync android"
   },
